@@ -1,0 +1,15 @@
+export enum ProductCategory {
+  FASHION = "FASHION",
+  PROTECTION = "PROTECTION",
+  VISION = "VISION",
+}
+
+export enum ProductStatus {
+  ACTIVE = "ACTIVE",
+  INACTIVE = "INACTIVE",
+  PAUSE = "PAUSE",
+  SOLD_OUT = "SOLD_OUT",
+  OUT_OF_STOCK = "OUT_OF_STOCK",
+  DELETED = "DELETED",
+  DISCONTINUED = "DISCONTINUED",
+}
