@@ -1,7 +1,4 @@
 import { MemberStatus, MemberType } from "../enum/member.enum";
-import mongoose, { Types } from "mongoose";
-import { string } from "mongoose";
-import { Request } from "express";
 
 export interface Member {
   _id: string;
@@ -44,10 +41,4 @@ export interface MemberUpdateInput {
   memberAddress?: string;
   memberDescription?: string;
   memberImage?: string;
-}
-
-export interface ExtendedRequest extends Request {
-  member: Member;
-  file?: Express.Multer.File;
-  files?: Express.Multer.File[];
 }

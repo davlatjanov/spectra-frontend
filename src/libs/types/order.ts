@@ -1,5 +1,4 @@
 import { OrderStatus } from "../enum/order.enum";
-import { string } from "mongoose";
 
 export interface Order {
   _id: string;
@@ -31,4 +30,24 @@ export interface OrderInquiry {
   limit: number;
   orderStatus?: OrderStatus;
   search?: any;
+}
+export interface OrderResponse {
+  data: Order[];
+  metaData: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+export interface OrderInput {
+  orderTotal: number;
+  orderDelivery: number;
+  orderAddress?: string;
+  orderItems: {
+    productId: string;
+    itemQuantity: number;
+    itemPrice: number;
+  }[];
 }

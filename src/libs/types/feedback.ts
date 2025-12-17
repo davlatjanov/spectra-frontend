@@ -1,5 +1,3 @@
-import { string } from "mongoose";
-
 export interface Feedback {
   _id: string;
   memberId: string;

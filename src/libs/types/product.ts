@@ -1,4 +1,3 @@
-import { string } from "mongoose";
 import { ProductCategory, ProductStatus } from "../enum/product.enum";
 
 export interface Product {

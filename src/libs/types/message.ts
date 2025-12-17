@@ -1,5 +1,3 @@
-import { string } from "mongoose";
-
 export enum MessageStatus {
   PENDING = "PENDING",
   READ = "READ",
