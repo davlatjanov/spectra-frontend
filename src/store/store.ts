@@ -1,9 +1,9 @@
 import { configureStore } from "@reduxjs/toolkit";
-// We'll add slices later
+import authReducer from "./slices/authSlice";
 
 export const store = configureStore({
   reducer: {
-    // We'll add reducers here
+    auth: authReducer,
   },
 });
 
