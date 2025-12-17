@@ -2,24 +2,33 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProductCard from "../../components/products/ProductCard";
 import SearchBar from "../../components/products/SearchBar";
+import Pagination from "../../components/shared/Pagination";
 import { Product, ProductInquiry } from "../../libs/types/product";
-import { ProductCategory, ProductStatus } from "../../libs/enum/product.enum";
 import ProductService from "../../api/ProductService";
+import { ProductCategory, ProductStatus } from "../../libs/enum/product.enum";
 import ProductFilters from "../../components/products/ProductsFilters";
 
 const ProductsPage = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [pagination, setPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: 12,
+    totalPages: 1,
+  });
+
   const [searchParams, setSearchParams] = useSearchParams();
 
   const searchQuery = searchParams.get("search") || "";
   const categoryParam = searchParams.get("category") || "";
   const statusParam = searchParams.get("status") || "";
   const orderParam = searchParams.get("order") || "";
+  const pageParam = searchParams.get("page") || "1";
 
   const [filters, setFilters] = useState<ProductInquiry>({
-    page: 1,
+    page: parseInt(pageParam) || 1,
     limit: 12,
     search: searchQuery || undefined,
     productCategory: (categoryParam as ProductCategory) || undefined,
@@ -41,15 +50,26 @@ const ProductsPage = () => {
       productCategory: (categoryParam as ProductCategory) || undefined,
       productStatus: (statusParam as ProductStatus) || undefined,
       order: orderParam || undefined,
-      page: 1, // Reset to first page when params change
+      page: parseInt(pageParam) || 1,
     }));
-  }, [searchQuery, categoryParam, statusParam, orderParam]);
+  }, [searchQuery, categoryParam, statusParam, orderParam, pageParam]);
 
   const fetchProducts = async () => {
     try {
       setLoading(true);
       const response = await productService.getProducts(filters);
       setProducts(response.data);
+
+      // Update pagination from metaData
+      if (response.metaData) {
+        setPagination({
+          total: response.metaData.total,
+          page: response.metaData.page,
+          limit: response.metaData.limit,
+          totalPages: response.metaData.totalPages,
+        });
+      }
+
       setError("");
     } catch (err: any) {
       setError("Failed to load products. Please try again.");
@@ -81,6 +101,9 @@ const ProductsPage = () => {
       params.delete("order");
     }
 
+    // Reset to page 1 when filters change
+    params.set("page", "1");
+
     setSearchParams(params);
 
     // Update filters state
@@ -98,7 +121,18 @@ const ProductsPage = () => {
     } else {
       params.delete("search");
     }
+    // Reset to page 1 when search changes
+    params.set("page", "1");
     setSearchParams(params);
+  };
+
+  const handlePageChange = (page: number) => {
+    const params = new URLSearchParams(searchParams);
+    params.set("page", page.toString());
+    setSearchParams(params);
+
+    // Scroll to top when page changes
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleClearFilters = () => {
@@ -278,6 +312,16 @@ const ProductsPage = () => {
               </div>
             ) : (
               <>
+                {/* Results Count */}
+                <div className="mb-4 text-sm text-gray-600">
+                  Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
+                  {Math.min(
+                    pagination.page * pagination.limit,
+                    pagination.total
+                  )}{" "}
+                  of {pagination.total} products
+                </div>
+
                 {/* Products Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {products.map((product) => (
@@ -285,10 +329,14 @@ const ProductsPage = () => {
                   ))}
                 </div>
 
-                {/* Results Count */}
-                <div className="mt-8 text-center text-gray-600">
-                  Showing {products.length} products
-                </div>
+                {/* Pagination */}
+                <Pagination
+                  currentPage={pagination.page}
+                  totalPages={pagination.totalPages}
+                  totalItems={pagination.total}
+                  itemsPerPage={pagination.limit}
+                  onPageChange={handlePageChange}
+                />
               </>
             )}
           </div>
